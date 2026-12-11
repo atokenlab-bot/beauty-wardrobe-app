@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>扮靚小秘書 Beauty Wardrobe</title><style>
+body{font-family:-apple-system,sans-serif;margin:0;background:#fff8f0;color:#222}main{max-width:720px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 4px 20px #0001}button{background:#ff5c8a;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-size:16px}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:12px;box-sizing:border-box}.item{display:inline-block;background:#ffeef4;border-radius:999px;padding:6px 12px;margin:4px}
+</style></head><body><main><h1>🌸 扮靚小秘書</h1><p>掃描／記錄屋企嘅衫褲鞋襪、護膚同化妝品，每日按天氣幫你襯造型。</p>
+<section class="card"><h2>加入物品</h2><input id="name" placeholder="例如：粉紅色針織上衣 / 保濕精華">
+<select id="type"><option>上衣</option><option>下身</option><option>鞋襪</option><option>護膚</option><option>化妝</option><option>髮型用品</option></select>
+<input id="photo" type="file" accept="image/*" capture="environment"><button onclick="addItem()">加入衣櫃</button><div id="items"></div></section>
+<section class="card"><h2>今日造型</h2><label>天氣</label><select id="weather"><option>濕熱</option><option>乾燥</option><option>寒冷</option><option>落雨</option><option>晴朗</option></select>
+<label>場合同可用時間</label><select id="scene"><option>返工｜30分鐘</option><option>約會｜60分鐘</option><option>日常外出｜15分鐘</option><option>影相／活動｜90分鐘</option></select>
+<button onclick="makePlan()">生成今日護膚＋化妝＋set頭＋穿搭</button><div id="plan"></div></section></main>
+<script>
+let items=JSON.parse(localStorage.getItem('beautyItems')||'[]');
+function save(){localStorage.setItem('beautyItems',JSON.stringify(items));render()}
+function render(){document.getElementById('items').innerHTML=items.map((x,i)=>`<span class="item">${x.type}：${x.name} <a href="#" onclick="items.splice(${i},1);save();return false">×</a></span>`).join('')||'<p>衣櫃仲係空，影第一件衫開始啦。</p>'}
+function addItem(){const n=name.value.trim();if(!n)return alert('請輸入物品名稱');items.push({name:n,type:type.value});name.value='';save()}
+function pick(t){const a=items.filter(x=>x.type===t);return a.length?a[Math.floor(Math.random()*a.length)].name:'（未加入，之後掃描補上）'}
+function makePlan(){const w=weather.value,s=scene.value;const skin=w==='乾燥'||w==='寒冷'?'溫和潔面 → 保濕精華 → 面霜 → 防曬':'清爽潔面 → 輕薄保濕 → 防曬，妝前減少厚重產品';
+plan.innerHTML=`<h3>${s}｜${w}</h3><p><b>護膚：</b>${skin}，用 ${pick('護膚')}</p><p><b>化妝：</b>薄底妝、重點胭脂同唇色，用 ${pick('化妝')}</p>
+<p><b>Set頭：</b>${w==='落雨'||w==='濕熱'?'低馬尾／半扎髮，減少毛躁':'自然蓬鬆髮尾，前面留少少碎髮修飾面形'}，用 ${pick('髮型用品')}</p>
+<p><b>特色穿搭：</b>${pick('上衣')} ＋ ${pick('下身')} ＋ ${pick('鞋襪')}。用一件亮色做焦點，其餘保持簡潔。</p><p><b>建議次序：</b>護膚 → set頭 → 化妝 → 換衫，預留最後5分鐘檢查。</p>`}
+render();
+</script></body></html>
