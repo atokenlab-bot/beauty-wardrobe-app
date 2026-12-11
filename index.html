@@ -7,20 +7,32 @@ input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;bor
 <section class="card" style="background:#006b4f;color:#fff"><div>香港 · 今日天氣</div><div id="temp" style="font-size:72px">--°C</div><div id="cond">載入天氣中…</div><div id="details" style="margin-top:14px"></div></section>
 <section class="card"><h2>加入物品</h2><input id="name" placeholder="例如：粉紅色針織上衣 / 保濕精華">
 <select id="type"><option>上衣</option><option>下身</option><option>鞋襪</option><option>護膚</option><option>化妝</option><option>髮型用品</option></select>
-<input id="photo" type="file" accept="image/*" capture="environment"><button onclick="addItem()">加入衣櫃</button><div id="items"></div></section>
+<input id="photo" type="file" accept="image/*" capture="environment"><button onclick="addItem()">加入衣櫃</button> <button onclick="loadDemo()" style="background:#fff;color:#ff5c8a;border:2px solid #ff5c8a">一鍵試示範衣櫃（唔使入資料）</button><p style="color:#666">第一次試？㩒示範，1分鐘睇到今日方案；之後先慢慢加入自己嘅衫同護膚品。</p><div id="items"></div></section>
 <section class="card"><h2>今日造型</h2><label>天氣</label><select id="weather"><option>濕熱</option><option>乾燥</option><option>寒冷</option><option>落雨</option><option>晴朗</option></select>
 <label>場合同可用時間</label><select id="scene"><option>返工｜30分鐘</option><option>約會｜60分鐘</option><option>日常外出｜15分鐘</option><option>影相／活動｜90分鐘</option></select>
 <button onclick="makePlan()">生成今日護膚＋化妝＋set頭＋穿搭</button><div id="plan"></div></section></main>
 <script>
 let items=JSON.parse(localStorage.getItem('beautyItems')||'[]');
 function save(){localStorage.setItem('beautyItems',JSON.stringify(items));render()}
-function render(){document.getElementById('items').innerHTML=items.map((x,i)=>`<span class="item">${x.type}：${x.name} <a href="#" onclick="items.splice(${i},1);save();return false">×</a></span>`).join('')||'<p>衣櫃仲係空，影第一件衫開始啦。</p>'}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function loadDemo(){const demo=[['粉紅色針織上衣','上衣'],['白色襯衫','上衣'],['深藍直腳牛仔褲','下身'],['黑色長裙','下身'],['白色波鞋','鞋襪'],['保濕精華','護膚'],['防曬','護膚'],['自然色粉底','化妝'],['玫瑰色唇膏','化妝'],['護髮油','髮型用品']];demo.forEach(([name,type])=>{if(!items.some(x=>x.name===name))items.push({name,type,demo:true})});save();makePlan()}
+function render(){document.getElementById('items').innerHTML=items.map((x,i)=>`<span class="item">${esc(x.type)}：${esc(x.name)} <a href="#" onclick="items.splice(${i},1);save();return false">×</a></span>`).join('')||'<p>衣櫃仲係空，影第一件衫開始啦。</p>'}
 function addItem(){const n=name.value.trim();if(!n)return alert('請輸入物品名稱');items.push({name:n,type:type.value});name.value='';save()}
 function pick(t){const a=items.filter(x=>x.type===t);return a.length?a[Math.floor(Math.random()*a.length)].name:'（未加入，之後掃描補上）'}
+function colorOf(n,d){const m=[['粉紅','#f7a8b8'],['紅','#e63946'],['白','#f8f8f8'],['黑','#333'],['深藍','#24406e'],['藍','#4a7fc1'],['綠','#3d9970'],['黃','#f2c94c'],['紫','#9b7ed9'],['啡','#8b5e3c'],['灰','#9aa0a6'],['米','#e8dcc3']];const f=m.find(([k])=>n.includes(k));return f?f[1]:d}
+function cartoon(top,bottom,shoes){const tc=colorOf(top,'#f7a8b8'),bc=colorOf(bottom,'#24406e'),sc=colorOf(shoes,'#fff'),skirt=bottom.includes('裙');
+return `<div style="text-align:center;background:#fff0f5;border-radius:20px;padding:10px;margin:12px 0"><svg viewBox="0 0 200 340" width="190" role="img" aria-label="卡通全身穿搭圖">
+<ellipse cx="100" cy="322" rx="55" ry="10" fill="#0002"/><path d="M62 78 Q55 25 100 22 Q145 25 138 78 L146 125 Q100 108 54 125Z" fill="#5b3a29"/>
+<circle cx="100" cy="72" r="34" fill="#ffd9c0"/><circle cx="87" cy="70" r="3.5" fill="#333"/><circle cx="113" cy="70" r="3.5" fill="#333"/>
+<circle cx="76" cy="82" r="7" fill="#ffb3c1" opacity=".8"/><circle cx="124" cy="82" r="7" fill="#ffb3c1" opacity=".8"/><path d="M90 88 Q100 96 110 88" stroke="#c94f6d" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M58 112 Q100 96 142 112 L150 178 Q100 194 50 178Z" fill="${tc}" stroke="#0002"/><path d="M58 118 L34 185" stroke="#ffd9c0" stroke-width="17" stroke-linecap="round"/><path d="M142 118 L166 185" stroke="#ffd9c0" stroke-width="17" stroke-linecap="round"/>
+${skirt?`<path d="M62 180 L138 180 L158 262 Q100 278 42 262Z" fill="${bc}"/><path d="M82 266 L80 306 M118 266 L120 306" stroke="#ffd9c0" stroke-width="16" stroke-linecap="round"/>`:`<path d="M64 180 L96 180 L92 304 L68 304Z M104 180 L136 180 L132 304 L108 304Z" fill="${bc}"/>`}
+<ellipse cx="76" cy="312" rx="20" ry="9" fill="${sc}" stroke="#0003"/><ellipse cx="124" cy="312" rx="20" ry="9" fill="${sc}" stroke="#0003"/>
+<text x="100" y="18" text-anchor="middle" font-size="20">🌸</text></svg><div><b>今日卡通全身造型</b><br>${esc(top)} ＋ ${esc(bottom)} ＋ ${esc(shoes)}</div></div>`}
 function makePlan(){const w=weather.value,s=scene.value;const skin=w==='乾燥'||w==='寒冷'?'溫和潔面 → 保濕精華 → 面霜 → 防曬':'清爽潔面 → 輕薄保濕 → 防曬，妝前減少厚重產品';
-plan.innerHTML=`<h3>${s}｜${w}</h3><p><b>護膚：</b>${skin}，用 ${pick('護膚')}</p><p><b>化妝：</b>薄底妝、重點胭脂同唇色，用 ${pick('化妝')}</p>
+const top=pick('上衣'),bottom=pick('下身'),shoes=pick('鞋襪');plan.innerHTML=`<h3>${s}｜${w}</h3>${cartoon(top,bottom,shoes)}<p><b>護膚：</b>${skin}，用 ${esc(pick('護膚'))}</p><p><b>化妝：</b>薄底妝、重點胭脂同唇色，用 ${esc(pick('化妝'))}</p>
 <p><b>Set頭：</b>${w==='落雨'||w==='濕熱'?'低馬尾／半扎髮，減少毛躁':'自然蓬鬆髮尾，前面留少少碎髮修飾面形'}，用 ${pick('髮型用品')}</p>
-<p><b>特色穿搭：</b>${pick('上衣')} ＋ ${pick('下身')} ＋ ${pick('鞋襪')}。用一件亮色做焦點，其餘保持簡潔。</p><p><b>建議次序：</b>護膚 → set頭 → 化妝 → 換衫，預留最後5分鐘檢查。</p>`}
+<p><b>特色穿搭：</b>${esc(top)} ＋ ${esc(bottom)} ＋ ${esc(shoes)}。用一件亮色做焦點，其餘保持簡潔。</p><p><b>建議次序：</b>護膚 → set頭 → 化妝 → 換衫，預留最後5分鐘檢查。</p>`}
 render();
 document.getElementById('date').textContent=new Date().toLocaleDateString('zh-HK',{month:'long',day:'numeric',weekday:'long'})+' · 香港';
 fetch('https://api.open-meteo.com/v1/forecast?latitude=22.32&longitude=114.17&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FHong_Kong').then(r=>r.json()).then(d=>{temp.textContent=Math.round(d.current.temperature_2m)+'°C';cond.textContent='今日 '+Math.round(d.daily.temperature_2m_min[0])+'–'+Math.round(d.daily.temperature_2m_max[0])+'°';details.innerHTML='濕度 '+d.current.relative_humidity_2m+'%　降雨 '+(d.daily.precipitation_probability_max[0]??0)+'%　風速 '+Math.round(d.current.wind_speed_10m)+' km/h'}).catch(()=>cond.textContent='天氣載入唔到，請手動揀下面天氣');
