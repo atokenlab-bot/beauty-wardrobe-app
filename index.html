@@ -3,7 +3,8 @@
 body{font-family:-apple-system,sans-serif;margin:0;background:#fff8f0;color:#222}main{max-width:720px;margin:auto;padding:20px}
 .card{background:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 4px 20px #0001}button{background:#ff5c8a;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-size:16px}
 input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:12px;box-sizing:border-box}.item{display:inline-block;background:#ffeef4;border-radius:999px;padding:6px 12px;margin:4px}
-</style></head><body><main><h1>🌸 扮靚小秘書</h1><p>掃描／記錄屋企嘅衫褲鞋襪、護膚同化妝品，每日按天氣幫你襯造型。</p>
+</style></head><body><main><p id="date"></p><h1 style="font-size:44px;margin:6px 0">早晨，主人 🌸</h1><p>今日點護膚、點化妝、點 set 頭、著咩好——一次過話你知。</p><p><span class="item">🔔 每日 07:30 提你</span></p>
+<section class="card" style="background:#006b4f;color:#fff"><div>香港 · 今日天氣</div><div id="temp" style="font-size:72px">--°C</div><div id="cond">載入天氣中…</div><div id="details" style="margin-top:14px"></div></section>
 <section class="card"><h2>加入物品</h2><input id="name" placeholder="例如：粉紅色針織上衣 / 保濕精華">
 <select id="type"><option>上衣</option><option>下身</option><option>鞋襪</option><option>護膚</option><option>化妝</option><option>髮型用品</option></select>
 <input id="photo" type="file" accept="image/*" capture="environment"><button onclick="addItem()">加入衣櫃</button><div id="items"></div></section>
@@ -21,4 +22,6 @@ plan.innerHTML=`<h3>${s}｜${w}</h3><p><b>護膚：</b>${skin}，用 ${pick('護
 <p><b>Set頭：</b>${w==='落雨'||w==='濕熱'?'低馬尾／半扎髮，減少毛躁':'自然蓬鬆髮尾，前面留少少碎髮修飾面形'}，用 ${pick('髮型用品')}</p>
 <p><b>特色穿搭：</b>${pick('上衣')} ＋ ${pick('下身')} ＋ ${pick('鞋襪')}。用一件亮色做焦點，其餘保持簡潔。</p><p><b>建議次序：</b>護膚 → set頭 → 化妝 → 換衫，預留最後5分鐘檢查。</p>`}
 render();
+document.getElementById('date').textContent=new Date().toLocaleDateString('zh-HK',{month:'long',day:'numeric',weekday:'long'})+' · 香港';
+fetch('https://api.open-meteo.com/v1/forecast?latitude=22.32&longitude=114.17&current=temperature_2m,relative_humidity_2m,precipitation_probability,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FHong_Kong').then(r=>r.json()).then(d=>{temp.textContent=Math.round(d.current.temperature_2m)+'°C';cond.textContent='今日 '+Math.round(d.daily.temperature_2m_min[0])+'–'+Math.round(d.daily.temperature_2m_max[0])+'°';details.innerHTML='濕度 '+d.current.relative_humidity_2m+'%　降雨 '+(d.current.precipitation_probability??0)+'%　風速 '+Math.round(d.current.wind_speed_10m)+' km/h'}).catch(()=>cond.textContent='天氣載入唔到，請手動揀下面天氣');
 </script></body></html>
